@@ -1,0 +1,45 @@
+<div id="dash" style="display:none"><div class="logo" style="width:50px;height:50px;font-size:26px">C</div><h1>CRISPAYABLE</h1><div id="uName" style="text-align:center;font-size:12px;color:#999"></div>
+<div style="text-align:center;font-size:12px;color:#999">YOUR BALANCE</div><div id="bal" style="font-size:34px;text-align:center;font-weight:900;color:#FFD700">KSh 0</div>
+<div style="background:#000;border:1px solid #333;border-radius:12px;padding:12px;margin-top:10px">REWARDS <span id="rewRate" style="float:right;color:#FFD700">0%</span><br><span style="font-size:12px;color:#999">1,000=3% 5,000=3.5% 10,000=4% Kila 5,000 +0.5%</span><br>Reward: <b id="rewAmt" style="color:#FFD700">KSh 0</b></div>
+<div style="background:#000;border:1px solid #333;border-radius:12px;padding:12px;margin-top:10px">SAVE VAULT <span id="saveRate" style="float:right;color:#FFD700">1%</span><br><span style="font-size:12px;color:#999">Mwezi 1=1% Kila Miezi 2 +0.5%</span><br>Saved: <b id="saveAmt">KSh 0</b> Miezi: <input id="months" value="1" type="number" style="width:50px;padding:4px;display:inline"> <button onclick="calcSave()" style="width:auto;padding:6px;margin:0;font-size:12px">HESABU</button><br><span id="saveGrow" style="font-size:12px;color:#999"></span></div>
+<div style="background:#000;border:1px solid #FFD700;border-radius:12px;padding:12px;margin-top:10px">FEE <span style="font-size:12px;color:#999">100-499=20 500-999=30 1000-1499=40 Kila 500 +10</span></div>
+<button onclick="doTop()" style="background:#FFD700">TOP UP</button>
+<button onclick="doSend()" style="background:#222;color:#FFD700;border:1px solid #FFD700">SEND</button>
+<button onclick="doReceive()" style="background:#1e3a8a;color:#fff">RECEIVE</button>
+<button onclick="doSave()" style="background:#1e3a8a;color:#fff">SAVE WEKA VAULT</button>
+<button onclick="doAirtime()" style="background:#222;color:#FFD700;border:1px solid #FFD700">AIRTIME</button>
+<button onclick="doKplc()" style="background:#222;color:#FFD700;border:1px solid #FFD700">KPLC</button>
+<button onclick="doBill()" style="background:#222;color:#FFD700;border:1px solid #FFD700">LIPA BILL</button>
+<button onclick="doHist()" style="background:#222;color:#FFD700;border:1px solid #FFD700">TRANSACTIONS</button><div id="hist"></div>
+<button onclick="logout()" style="background:#222;color:#FFD700;border:1px solid #FFD700">LOG OUT</button></div></div<script>
+let bal=0,saved=0,hist=[];
+function getFee(a){if(a<=100)return 0;if(a<500)return 20;return 30+Math.floor((a-500)/500)_10;}
+function getRewRate(){if(bal>=10000)return 4+Math.floor((bal-10000)/5000)_0.5;if(bal>=5000)return 3.5;if(bal>=1000)return 3;return 0;}
+function getSaveRate(){let m=parseInt(document.getElementById('months').value)||1;return 1+Math.floor(m/2)_0.5;}
+function upd(){
+document.getElementById('bal').innerText='KSh '+bal;
+let r=getRewRate();document.getElementById('rewRate').innerText=r+'%';
+document.getElementById('rewAmt').innerText='KSh '+Math.round(bal_r/100);
+document.getElementById('saveAmt').innerText='KSh '+saved;
+document.getElementById('saveRate').innerText=getSaveRate()+'%';
+}
+function createWallet(){
+let n=document.getElementById('fullName').value;
+let p=document.getElementById('phoneNum').value;
+let pin=document.getElementById('pinCode').value;
+if(!n||!p||pin.length!==4){document.getElementById('err').innerText='Jaza Jina, Phone na PIN 4';return;}
+document.getElementById('loginBox').style.display='none';
+document.getElementById('dash').style.display='block';
+document.getElementById('uName').innerText=n+' • '+p;
+upd();
+}
+function doTop(){let a=parseInt(prompt('Weka kiasi Top Up'));if(!a||a<=0)return;bal+=a;hist.unshift('TOP UP +'+a);upd();alert('Top Up OK KSh '+a);}
+function doSend(){let to=prompt('Namba ya kupokea');let a=parseInt(prompt('Kiasi kutuma'));if(!a||a<=0)return;let f=getFee(a);if(bal<a+f){alert('Balance haitoshi. Unahitaji '+(a+f)+' Fee '+f);return;}bal-=a+f;hist.unshift('SEND -'+a+' kwa '+to+' Fee '+f);upd();alert('Umetuma '+a+' kwa '+to+' Fee '+f);}
+function doReceive(){let f=prompt('Namba ya aliyekutumia');let a=parseInt(prompt('Kiasi ulichopokea'));if(!a||a<=0)return;bal+=a;hist.unshift('RECEIVE +'+a+' kutoka '+f);upd();alert('Umepokea '+a+' kutoka '+f);}function doSave(){let a=parseInt(prompt('Weka kiasi Save Vault'));if(!a||a<=0||a>bal){alert('Balance haitoshi');return;}bal-=a;saved+=a;hist.unshift('SAVE +'+a);upd();alert('Umeweka Save '+a);}
+function calcSave(){let r=getSaveRate();let g=Math.round(saved*r/100);document.getElementById('saveGrow').innerText='Baada ya Miezi, utapata KSh '+g+' Faida. Total '+(saved+g);}
+function doAirtime(){let n=prompt('Safaricom / Airtel / Telkom');let p=prompt('Namba');let a=parseInt(prompt('Kiasi Airtime'));if(!a||a>bal){alert('Balance haitoshi');return;}bal-=a;hist.unshift('AIRTIME -'+a+' '+n+' '+p);upd();alert('Airtime '+a+' imetumwa');}
+function doKplc(){let m=prompt('Meter Number');let a=parseInt(prompt('Kiasi KPLC'));if(!a||a>bal){alert('Balance haitoshi');return;}bal-=a;hist.unshift('KPLC -'+a+' Meter '+m);upd();alert('KPLC '+a+' imelipwa');}
+function doBill(){let b=prompt('Maji / Netflix / DSTV / WiFi');let a=parseInt(prompt('Kiasi'));if(!a||a>bal){alert('Balance haitoshi');return;}bal-=a;hist.unshift('BILL -'+a+' '+b);upd();alert(b+' imelipwa '+a);}
+function doHist(){let h=document.getElementById('hist');h.innerHTML='<div style="margin-top:10px">';hist.forEach(x=>{h.innerHTML+='<div style="background:#111;padding:9px;border-radius:9px;margin-top:7px;font-size:13px;border:1px solid #333">'+x+'</div>';});h.innerHTML+='</div>';}
+function logout(){location.reload();}
+</script></body></html>
